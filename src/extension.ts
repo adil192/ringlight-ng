@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -89,6 +90,9 @@ export default class RinglightExtension extends Extension {
 
 		settings.connect_object('changed', () => this._queueRepaint(), this);
 		settings.connect_object('changed::auto-mode', () => this._updateEnabledForAutoMode(), this);
+
+		// Quirk of the Anker PowerConf C200 not persisting its settings by itself.
+		settings.connect_object('changed::enabled', () => _poke_v4l2(), this);
 
 		const cursorTracker = global.backend.get_cursor_tracker();
 		cursorTracker.connect_object(
@@ -221,4 +225,14 @@ export default class RinglightExtension extends Extension {
 			context.$dispose();
 		}
 	}
+}
+
+function _poke_v4l2() {
+	let [_success, _pid] = GLib.spawn_async(
+		null,
+		['/usr/bin/v4l2-ctl', '-c', 'zoom_absolute=180'],
+		null,
+		GLib.SpawnFlags.SEARCH_PATH,
+		null,
+	);
 }
