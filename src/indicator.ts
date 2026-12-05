@@ -29,14 +29,22 @@ export function create_indicator(ext: RinglightExtension) {
 		'Ring Light',
 		settings.get_boolean('enabled'),
 	);
-	enabledToggle.connect('toggled', (_, on: boolean) => settings.set_boolean('enabled', on));
+	enabledToggle.connect_object(
+		'toggled',
+		(_: PopupMenu.PopupSwitchMenuItem, on: boolean) => settings.set_boolean('enabled', on),
+		indicator,
+	);
 	menu.addMenuItem(enabledToggle);
 
 	const autoModeToggle = new PopupMenu.PopupSwitchMenuItem(
 		'Follow camera',
 		settings.get_boolean('auto-mode'),
 	);
-	autoModeToggle.connect('toggled', (_, on: boolean) => settings.set_boolean('auto-mode', on));
+	autoModeToggle.connect_object(
+		'toggled',
+		(_: PopupMenu.PopupSwitchMenuItem, on: boolean) => settings.set_boolean('auto-mode', on),
+		indicator,
+	);
 	menu.addMenuItem(autoModeToggle);
 
 	menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -49,22 +57,30 @@ export function create_indicator(ext: RinglightExtension) {
 		}),
 	);
 	const slider = new Slider(settings.get_double('brightness'));
-	slider.connect('notify::value', () => settings.set_double('brightness', slider.value));
+	slider.connect_object(
+		'notify::value',
+		() => settings.set_double('brightness', slider.value),
+		indicator,
+	);
 	row.add_child(slider);
 	menu.addMenuItem(row);
 
 	menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 	const prefs = new PopupMenu.PopupMenuItem('Settings…');
-	prefs.connect('activate', () => ext.openPreferences());
+	prefs.connect_object('activate', () => ext.openPreferences(), indicator);
 	menu.addMenuItem(prefs);
 
 	// Keep the popup in step with changes made from the prefs window.
-	settings.connect_object('changed', () => {
-		enabledToggle.setToggleState(settings.get_boolean('enabled'));
-		autoModeToggle.setToggleState(settings.get_boolean('auto-mode'));
-		const brightness = settings.get_double('brightness');
-		if (Math.abs(slider.value - brightness) > 0.001) slider.value = brightness;
-	}, indicator);
+	settings.connect_object(
+		'changed',
+		() => {
+			enabledToggle.setToggleState(settings.get_boolean('enabled'));
+			autoModeToggle.setToggleState(settings.get_boolean('auto-mode'));
+			const brightness = settings.get_double('brightness');
+			if (Math.abs(slider.value - brightness) > 0.001) slider.value = brightness;
+		},
+		indicator,
+	);
 
 	return indicator;
 }

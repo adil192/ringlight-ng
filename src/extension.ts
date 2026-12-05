@@ -52,7 +52,7 @@ export default class RinglightExtension extends Extension {
 		const settings = (this._settings = this.getSettings());
 
 		this._area = new St.DrawingArea({ reactive: false, opacity: 0, visible: false });
-		this._area.connect('repaint', () => this._onRepaint());
+		this._area.connect_object('repaint', () => this._onRepaint(), this);
 		Main.layoutManager.addTopChrome(this._area, {
 			trackFullscreen: false, // don't hide when an app is fullscreen
 		});
@@ -64,11 +64,15 @@ export default class RinglightExtension extends Extension {
 		this._fadeTransition.set_progress_mode(Clutter.AnimationMode.EASE_IN_OUT_QUAD);
 		this._fadeTransition.stop();
 		this._fadeTransition.add_marker_at_time('transparent', 0);
-		this._fadeTransition.connect('marker-reached::transparent', transition => {
-			if (transition.direction === Clutter.TimelineDirection.BACKWARD) {
-				this._area!.visible = false;
-			}
-		});
+		this._fadeTransition.connect_object(
+			'marker-reached::transparent',
+			() => {
+				if (this._fadeTransition!.direction === Clutter.TimelineDirection.BACKWARD) {
+					this._area!.visible = false;
+				}
+			},
+			this,
+		);
 		this._area.add_transition('fadeTransition', this._fadeTransition);
 
 		this._indicator = create_indicator(this);
@@ -136,13 +140,17 @@ export default class RinglightExtension extends Extension {
 		this._indicator?.destroy();
 		this._indicator = null;
 
+		this._fadeTransition?.disconnect_object(this);
+		this._fadeTransition?.stop();
+		this._fadeTransition = null;
+
 		if (this._area) {
 			Main.layoutManager.removeChrome(this._area);
+			this._area.disconnect_object(this);
 			this._area.remove_all_transitions();
 			this._area.destroy();
+			this._area = null;
 		}
-		this._fadeTransition = null;
-		this._area = null;
 	}
 
 	/**

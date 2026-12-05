@@ -30,6 +30,7 @@ export default class RinglightPreferences extends ExtensionPreferences {
 		const shapeGroup = new Adw.PreferencesGroup({ title: 'Shape' });
 		shapeGroup.add(
 			choiceRow(
+				page,
 				'Glow size',
 				'How far the glow reaches in from the edge',
 				['Small', 'Medium', 'Large'],
@@ -66,6 +67,7 @@ function scaleRow(title: string, subtitle: string | null, settings: Gio.Settings
 }
 
 function choiceRow(
+	parent: Gtk.Widget,
 	title: string,
 	subtitle: string,
 	labels: string[],
@@ -82,6 +84,10 @@ function choiceRow(
 		model: Gtk.StringList.new(labels),
 		selected: Math.max(0, values.indexOf(settings.get_string(key))),
 	});
-	row.connect('notify::selected', () => settings.set_string(key, values[row.selected]!));
+	row.connect_object(
+		'notify::selected',
+		() => settings.set_string(key, values[row.selected]!),
+		parent,
+	);
 	return row;
 }
