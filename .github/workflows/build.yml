@@ -46,3 +46,10 @@ jobs:
 
       - name: Lints
         run: make lint
+
+      - name: Shexli lints
+        uses: stuarthayhurst/shexli-github-action@81c25e448506a299c12162e78db901a3b0f1109f
+        with:
+          path: dist/
+          # EGO-M-004: Invalid shell version: Shexli hasn't updated for GNOME 51 yet
+          ignored-checks: 'EGO-M-004'
