@@ -18,7 +18,7 @@
     <key name="color-temp" type="d">
       <range min="3000" max="8000"/>
       <default>6000</default>
-      <summary>Colour temperature in Kelvin, 3000K (warm amber) to 8000K (cool white)</summary>
+      <summary>Color temperature in Kelvin, 3000K (warm amber) to 8000K (cool white)</summary>
     </key>
     <key name="glow-size" type="s">
       <choices>

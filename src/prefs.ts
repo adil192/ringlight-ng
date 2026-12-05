@@ -24,7 +24,7 @@ export default class RinglightPreferences extends ExtensionPreferences {
 			),
 		);
 		lightGroup.add(scaleRow('Brightness', null, settings, 'brightness'));
-		lightGroup.add(kelvinRow('Colour', 'Warm amber to cool white', settings, 'color-temp'));
+		lightGroup.add(kelvinRow('Color', 'Warm amber to cool white', settings, 'color-temp'));
 		page.add(lightGroup);
 
 		const shapeGroup = new Adw.PreferencesGroup({ title: 'Shape' });
