@@ -1,11 +1,8 @@
 import Cairo from 'cairo';
+import { color_from_temp } from './color_temp.js';
 
 /** The glow size as a fraction of the screen size. */
 export const GLOW_FRACTION = { small: 1 / 16, medium: 2 / 16, large: 3 / 16 } as const;
-
-const WARM_WHITE = [255 / 255, 200 / 255, 140 / 255] as const; // rgb(255, 200, 140)
-const PURE_WHITE = [255 / 255, 255 / 255, 255 / 255] as const; // rgb(255, 255, 255)
-const COOL_WHITE = [220 / 255, 230 / 255, 255 / 255] as const; // rgb(220, 230, 255)
 
 /**
  * Rendering time is O(n^2) in the long dimension,
@@ -15,32 +12,6 @@ const COOL_WHITE = [220 / 255, 230 / 255, 255 / 255] as const; // rgb(220, 230, 
  */
 export const RENDER_MAX = 1024;
 const CURSOR_MASK_RADIUS = 200;
-
-/**
- * Interpolates between warm white (0.0), pure white (0.5), and cool white (1.0).
- *
- * @param t A number between 0 and 1 inclusive.
- * @returns An RGB triple, each component between 0 and 1.
- */
-export function glowColor(t: number): [number, number, number] {
-	if (t < 0.5) {
-		t = t * 2;
-		t = 1 - (1 - t) * (1 - t); // bias towards pure white
-		return [
-			WARM_WHITE[0] + (PURE_WHITE[0] - WARM_WHITE[0]) * t,
-			WARM_WHITE[1] + (PURE_WHITE[1] - WARM_WHITE[1]) * t,
-			WARM_WHITE[2] + (PURE_WHITE[2] - WARM_WHITE[2]) * t,
-		];
-	} else {
-		t = (t - 0.5) * 2;
-		t = t * t; // bias towards pure white
-		return [
-			PURE_WHITE[0] + (COOL_WHITE[0] - PURE_WHITE[0]) * t,
-			PURE_WHITE[1] + (COOL_WHITE[1] - PURE_WHITE[1]) * t,
-			PURE_WHITE[2] + (COOL_WHITE[2] - PURE_WHITE[2]) * t,
-		];
-	}
-}
 
 function glowWidth(width: number, height: number, size: keyof typeof GLOW_FRACTION) {
 	return Math.min(width, height) * (GLOW_FRACTION[size] ?? GLOW_FRACTION.medium);
@@ -153,7 +124,7 @@ export function drawGlow(
 	context.setSourceRGBA(0, 0, 0, 0);
 	context.paint();
 
-	const [r, g, b] = glowColor(state.colorTemp);
+	const [r, g, b] = color_from_temp(state.colorTemp);
 	const glowWidthPx = glowWidth(width, height, state.glowSize);
 
 	context.setOperator(Cairo.Operator.OVER);

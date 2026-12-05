@@ -24,7 +24,7 @@ export default class RinglightPreferences extends ExtensionPreferences {
 			),
 		);
 		lightGroup.add(scaleRow('Brightness', null, settings, 'brightness'));
-		lightGroup.add(scaleRow('Colour', 'Warm amber at 0, cool white at 1', settings, 'color-temp'));
+		lightGroup.add(kelvinRow('Colour', 'Warm amber to cool white', settings, 'color-temp'));
 		page.add(lightGroup);
 
 		const shapeGroup = new Adw.PreferencesGroup({ title: 'Shape' });
@@ -66,6 +66,23 @@ function scaleRow(title: string, subtitle: string | null, settings: Gio.Settings
 	return row;
 }
 
+function kelvinRow(title: string, subtitle: string | null, settings: Gio.Settings, key: string) {
+	const row = new Adw.ActionRow({ title, subtitle });
+	const scale = new Gtk.Scale({
+		adjustment: new Gtk.Adjustment({ lower: 3000, upper: 8000, step_increment: 100 }),
+		digits: 0,
+		round_digits: 0,
+		draw_value: true,
+		hexpand: true,
+		width_request: 220,
+		valign: Gtk.Align.CENTER,
+	});
+	scale.set_format_value_func((_, value) => `${_roundKelvin(value)} K`);
+	settings.bind(key, scale.adjustment, 'value', Gio.SettingsBindFlags.DEFAULT);
+	row.add_suffix(scale);
+	return row;
+}
+
 function choiceRow(
 	parent: Gtk.Widget,
 	title: string,
@@ -88,6 +105,12 @@ function choiceRow(
 		'notify::selected',
 		() => settings.set_string(key, values[row.selected]!),
 		parent,
+		null,
 	);
 	return row;
+}
+
+/** Rounds to the nearest 50 K. */
+function _roundKelvin(value: number) {
+	return Math.round(value / 50) * 50;
 }

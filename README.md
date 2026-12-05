@@ -36,7 +36,16 @@ Feel free to delete the source code after installation.
 
 This project is licensed under the GPL-3.0 License
 (see the [LICENSE](https://github.com/adil192/ringlight-ng/blob/main/LICENSE) file for details)
-and was based on the [Ringlight](https://github.com/twigglits/ringlight) extension.
+except as specified below.
+
+Credits:
+
+- Initial implementation was based on the
+  [Ringlight](https://github.com/twigglits/ringlight)
+  extension, [GPL-3.0](https://github.com/twigglits/ringlight/blob/main/LICENSE).
+- Color temperature handling was based on
+  [Tanner Helland's pseudocode](https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html),
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 View the full source code on [GitHub](https://github.com/adil192/ringlight-ng).
 
