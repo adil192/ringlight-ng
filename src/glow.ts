@@ -42,7 +42,7 @@ export function glowColor(t: number): [number, number, number] {
 	}
 }
 
-export function glowWidth(width: number, height: number, size: keyof typeof GLOW_FRACTION) {
+function glowWidth(width: number, height: number, size: keyof typeof GLOW_FRACTION) {
 	return Math.min(width, height) * (GLOW_FRACTION[size] ?? GLOW_FRACTION.medium);
 }
 

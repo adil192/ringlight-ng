@@ -22,31 +22,31 @@ export default class RinglightExtension extends Extension {
 	 * The canvas that draws the glow effect.
 	 * @type {(St.DrawingArea | null)}
 	 */
-	_area: St.DrawingArea | null = null;
+	private _area: St.DrawingArea | null = null;
 
 	/**
 	 * An explicit animation for fading in/out _area.
 	 * @type {(Clutter.PropertyTransition | null)}
 	 */
-	_fadeTransition: Clutter.PropertyTransition | null = null;
+	private _fadeTransition: Clutter.PropertyTransition | null = null;
 
 	/**
 	 * The panel button with quick controls.
 	 * @type {(PanelMenu.Button | null)}
 	 */
-	_indicator: PanelMenu.Button | null = null;
+	private _indicator: PanelMenu.Button | null = null;
 
 	/**
 	 * Notifies us when the camera is used.
 	 * @type {(Shell.CameraMonitor | null)}
 	 */
-	_cameraMonitor: Shell.CameraMonitor | null = null;
+	private _cameraMonitor: Shell.CameraMonitor | null = null;
 
 	/**
 	 * The last known cursor position.
 	 * @type {({ x: number; y: number } | null)}
 	 */
-	_pointer: { x: number; y: number } | null = null;
+	private _pointer: { x: number; y: number } | null = null;
 
 	override enable() {
 		const settings = (this._settings = this.getSettings());
@@ -104,7 +104,7 @@ export default class RinglightExtension extends Extension {
 		this._updateCursor(cursorTracker);
 	}
 
-	_updateCursor(cursorTracker: Meta.CursorTracker) {
+	private _updateCursor(cursorTracker: Meta.CursorTracker) {
 		if (cursorTracker.get_pointer_visible()) {
 			[this._pointer] = cursorTracker.get_pointer();
 		} else {
@@ -112,7 +112,7 @@ export default class RinglightExtension extends Extension {
 		}
 		if (this._area && this._area.visible) this._queueRepaint();
 	}
-	_updateEnabledForAutoMode() {
+	private _updateEnabledForAutoMode() {
 		if (!this._settings || !this._cameraMonitor) return;
 		if (!this._settings.get_boolean('auto-mode')) return;
 
@@ -149,7 +149,7 @@ export default class RinglightExtension extends Extension {
 	 * Sets {@link _area}'s position and size to match
 	 * {@link Main.layoutManager.primaryMonitor}.
 	 */
-	_resize() {
+	private _resize() {
 		const monitor = Main.layoutManager.primaryMonitor;
 		if (!monitor || !this._area) return;
 
@@ -166,7 +166,7 @@ export default class RinglightExtension extends Extension {
 	}
 
 	/** Fades the actor in/out if needed and queues a repaint */
-	_queueRepaint() {
+	private _queueRepaint() {
 		if (!this._area || !this._settings || !this._fadeTransition) return;
 
 		const enabled = this._settings.get_boolean('enabled');
@@ -189,7 +189,7 @@ export default class RinglightExtension extends Extension {
 	}
 
 	/** Paints the ringlight. Call _queueRepaint instead of using this method directly.  */
-	_onRepaint() {
+	private _onRepaint() {
 		if (!this._area || !this._settings) return;
 
 		const monitor = Main.layoutManager.primaryMonitor;
