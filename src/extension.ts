@@ -12,12 +12,41 @@ import { drawGlow, GLOW_FRACTION, RENDER_MAX } from './glow.js';
 import { create_indicator } from './indicator.js';
 
 export default class RinglightExtension extends Extension {
-	declare _settings?: Gio.Settings;
-	declare _area?: St.DrawingArea;
-	private _fadeTransition?: Clutter.PropertyTransition;
-	declare _indicator?: PanelMenu.Button;
-	declare _cameraMonitor?: Shell.CameraMonitor;
-	declare _pointer?: { x: number; y: number } | null;
+	/**
+	 * Extension settings.
+	 * @type {(Gio.Settings | null)}
+	 */
+	_settings: Gio.Settings | null = null;
+
+	/**
+	 * The canvas that draws the glow effect.
+	 * @type {(St.DrawingArea | null)}
+	 */
+	_area: St.DrawingArea | null = null;
+
+	/**
+	 * An explicit animation for fading in/out _area.
+	 * @type {(Clutter.PropertyTransition | null)}
+	 */
+	_fadeTransition: Clutter.PropertyTransition | null = null;
+
+	/**
+	 * The panel button with quick controls.
+	 * @type {(PanelMenu.Button | null)}
+	 */
+	_indicator: PanelMenu.Button | null = null;
+
+	/**
+	 * Notifies us when the camera is used.
+	 * @type {(Shell.CameraMonitor | null)}
+	 */
+	_cameraMonitor: Shell.CameraMonitor | null = null;
+
+	/**
+	 * The last known cursor position.
+	 * @type {({ x: number; y: number } | null)}
+	 */
+	_pointer: { x: number; y: number } | null = null;
 
 	override enable() {
 		const settings = (this._settings = this.getSettings());
@@ -79,7 +108,7 @@ export default class RinglightExtension extends Extension {
 		if (cursorTracker.get_pointer_visible()) {
 			[this._pointer] = cursorTracker.get_pointer();
 		} else {
-			this._pointer = undefined;
+			this._pointer = null;
 		}
 		if (this._area && this._area.visible) this._queueRepaint();
 	}
@@ -94,26 +123,26 @@ export default class RinglightExtension extends Extension {
 	override disable() {
 		const cursorTracker = global.backend.get_cursor_tracker();
 		cursorTracker.disconnect_object(this);
-		this._pointer = undefined;
+		this._pointer = null;
 
 		this._cameraMonitor?.disconnect_object(this);
-		this._cameraMonitor = undefined;
+		this._cameraMonitor = null;
 
 		Main.layoutManager.disconnect_object(this);
 
 		this._settings?.disconnect_object(this);
-		this._settings = undefined;
+		this._settings = null;
 
 		this._indicator?.destroy();
-		this._indicator = undefined;
+		this._indicator = null;
 
 		if (this._area) {
 			Main.layoutManager.removeChrome(this._area);
 			this._area.remove_all_transitions();
 			this._area.destroy();
 		}
-		this._fadeTransition = undefined;
-		this._area = undefined;
+		this._fadeTransition = null;
+		this._area = null;
 	}
 
 	/**
