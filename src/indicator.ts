@@ -59,13 +59,12 @@ export function create_indicator(ext: RinglightExtension) {
 	menu.addMenuItem(prefs);
 
 	// Keep the popup in step with changes made from the prefs window.
-	const changedId = settings.connect('changed', () => {
+	settings.connect_object('changed', () => {
 		enabledToggle.setToggleState(settings.get_boolean('enabled'));
 		autoModeToggle.setToggleState(settings.get_boolean('auto-mode'));
 		const brightness = settings.get_double('brightness');
 		if (Math.abs(slider.value - brightness) > 0.001) slider.value = brightness;
-	});
-	indicator.connect('destroy', () => settings.disconnect(changedId));
+	}, indicator);
 
 	return indicator;
 }
