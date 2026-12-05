@@ -10,6 +10,10 @@ This is based on the code of the original [Ringlight](https://github.com/twiggli
 - ported to Typescript for type-safety and reliability.
 - uses GNOME's own `CameraMonitor` class instead of a custom process polling method. This is more efficient, but it may miss apps that bypass PipeWire.
 
+## Install
+
+[![Get it on the GNOME Extensions website](doc/get-it-on-ego-badge.svg)](https://extensions.gnome.org/extension/11735/ringlight-ng/)
+
 ## Build from source
 
 Install `npm` (Node.js) then run these commands in a terminal:
